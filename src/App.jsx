@@ -53,7 +53,7 @@ const fullStackProjects = [
     description: "A role-aware employee management system that brings employee records, attendance, departments, and payroll workflows into one responsive workspace.",
     outcome: "Role-based access · CRUD workflows · Admin dashboard",
     stack: ["React", "FastAPI", "MySQL", "JWT", "REST API"],
-    icon: Layers3, accent: "blue", status: "FULL-STACK APP",
+    icon: Layers3, accent: "blue", status: "FULL-STACK PROJECT",
     details: ["Provides secure sign-in and role-based access for administrators and staff.", "Manages employee profiles, departments, attendance, and payroll records.", "Uses validated REST endpoints and relational data models.", "Includes search, filtering, form validation, and responsive dashboard views."]
   },
   {
@@ -62,7 +62,7 @@ const fullStackProjects = [
     description: "A full-stack shopping application focused on a clean product-discovery journey, reliable cart behaviour, and a simple order-management flow.",
     outcome: "Product catalogue · Cart and checkout flow · Order management",
     stack: ["React", "Node.js", "Express", "MySQL", "CSS"],
-    icon: Globe2, accent: "coral", status: "FULL-STACK APP",
+    icon: Globe2, accent: "coral", status: "FULL-STACK PROJECT",
     details: ["Organises products into searchable and filterable catalogue views.", "Supports cart updates, quantity controls, and order summaries.", "Separates frontend views from backend API and database responsibilities.", "Designed with reusable components and mobile-first layouts."]
   }
 ];
@@ -119,6 +119,7 @@ function ProjectCard({ project, onOpen, index }) {
   const Icon = project.icon;
   return (
     <motion.article className={`project-card ${project.accent}`} variants={reveal} custom={index}
+    role="button" tabIndex={0} aria-label={"Explore " + project.title + " case study"} onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onOpen(project); } }}
       whileHover={{ y: -9, transition: { duration: 0.28 } }} onClick={() => onOpen(project)}>
       <div className="project-top"><span className="mono project-number">{project.number} / 05</span><span className="project-status">{project.status}</span></div>
       <div className="project-icon"><Icon size={25}/></div>
@@ -135,6 +136,9 @@ function ProjectCard({ project, onOpen, index }) {
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeProject, setActiveProject] = useState(null);
+  const projectTrigger = useRef(null);
+  const openProject = (project) => { projectTrigger.current = document.activeElement; setActiveProject(project); };
+  const closeProject = () => { setActiveProject(() => null); requestAnimationFrame(() => projectTrigger.current?.focus()); };
   const [form, setForm] = useState({ from_name: "", from_email: "", subject: "", message: "" });
   const [formState, setFormState] = useState("idle");
   const [copied, setCopied] = useState(false);
@@ -198,7 +202,7 @@ function App() {
               <Reveal delay={0.08}><p className="hero-kicker">HELLO, WORLD. I'M</p></Reveal>
               <Reveal delay={0.14}><h1>Hariharan<br/><span>Palanivel<span className="coral-dot">.</span></span></h1></Reveal>
               <Reveal delay={0.22}><p className="hero-role">AI / ML ENGINEER ASPIRANT <span>×</span> PYTHON DEVELOPER <span>×</span> FULL-STACK DEVELOPER</p></Reveal>
-              <Reveal delay={0.3}><p className="hero-intro">I build thoughtful digital experiences and explore how intelligent systems can solve meaningful problems. Turning ideas into clean code, useful products, and continuous learning.</p></Reveal>
+              <Reveal delay={0.3}><p className="hero-intro">I build full-stack applications with Python and web technologies, and explore AI-powered tools that solve practical problems.</p></Reveal>
               <Reveal delay={0.38}><div className="hero-actions"><Magnetic><a href="#projects" className="button button-primary">Explore my work <ArrowUpRight size={17}/></a></Magnetic><Magnetic><a href="#contact" className="button button-ghost">Let's connect <ArrowRight size={17}/></a></Magnetic></div></Reveal>
               <Reveal delay={0.46}><div className="hero-socials"><a href={profile.github} target="_blank" rel="noreferrer"><Github size={17}/> GitHub</a><a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={17}/> LinkedIn</a><button onClick={copyEmail}><Mail size={17}/> {copied ? "Copied!" : "Email"}</button></div></Reveal>
             </div>
@@ -237,13 +241,13 @@ function App() {
           <div className="section-heading"><Reveal><p className="eyebrow">03 / SELECTED WORK</p><h2>Ideas made<br/><em>tangible.</em></h2></Reveal><Reveal delay={0.12}><p className="section-aside">Five case studies across intelligent systems and full-stack product engineering. Select a project to explore the approach.</p></Reveal></div>
           <Reveal><div className="project-category"><span>01 — 03</span><h3>AI / Machine Learning</h3><span className="category-line"/></div></Reveal>
           <motion.div className="projects-grid" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.08 }} variants={{ visible: { transition: { staggerChildren: 0.12 } } }}>
-            {aiProjects.map((p, i) => <ProjectCard key={p.number} project={p} index={i} onOpen={setActiveProject}/>)}
+            {aiProjects.map((p, i) => <ProjectCard key={p.number} project={p} index={i} onOpen={openProject}/>)}
           </motion.div>
           <Reveal><div className="project-category fullstack-category"><span>04 — 05</span><h3>Full-Stack Development</h3><span className="category-line"/></div></Reveal>
           <motion.div className="projects-grid two-grid" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.08 }} variants={{ visible: { transition: { staggerChildren: 0.14 } } }}>
-            {fullStackProjects.map((p, i) => <ProjectCard key={p.number} project={p} index={i} onOpen={setActiveProject}/>)}
+            {fullStackProjects.map((p, i) => <ProjectCard key={p.number} project={p} index={i} onOpen={openProject}/>)}
           </motion.div>
-          <p className="project-footnote">Project descriptions are case-study outlines. Add verified GitHub repositories, live demos, screenshots, and measured results before presenting them as completed production work.</p>
+          <p className="project-footnote">Project descriptions are case-study outlines. Explore the linked repositories for implementation details.</p>
         </section>
 
         <section className="statement-section">
@@ -286,12 +290,12 @@ function App() {
       <footer className="site-footer"><a href="#home" className="brand"><span className="brand-mark">H<span>.</span></span><span>HARIHARAN<span className="brand-sub"> / DEVELOPER</span></span></a><span className="footer-note">DESIGNED TO KEEP EVOLVING · © {new Date().getFullYear()}</span><a href="#home" className="back-top">BACK TO TOP ↑</a></footer>
 
       <AnimatePresence>
-        {activeProject && <motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => setActiveProject(null)}>
-          <motion.div className="project-modal" initial={{opacity:0,y:35,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:20,scale:.98}} onClick={e => e.stopPropagation()}>
-            <button className="modal-close" onClick={() => setActiveProject(null)} aria-label="Close project"><X/></button>
+        {activeProject && <motion.div className="modal-backdrop" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={() => closeProject()}>
+          <motion.div className="project-modal" role="dialog" aria-modal="true" aria-label={activeProject.title} onKeyDown={(event) => { if (event.key === "Escape") { event.stopPropagation(); closeProject(); } if (event.key === "Tab") { const items = event.currentTarget.querySelectorAll("button:not([disabled]), a[href]"); const first = items[0]; const last = items[items.length - 1]; if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); } else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); } } }} initial={{opacity:0,y:35,scale:.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:20,scale:.98}} onClick={e => e.stopPropagation()}>
+            <button className="modal-close" autoFocus onClick={() => closeProject()} aria-label="Close project"><X/></button>
             <p className="eyebrow">{activeProject.number} / {activeProject.type}</p><span className="project-status">{activeProject.status}</span><h2>{activeProject.title}</h2><h3>{activeProject.subtitle}</h3><p className="modal-description">{activeProject.description}</p>
             <div className="modal-outcome">{activeProject.outcome}</div><h4>WHAT THE BUILD COVERS</h4><ul>{activeProject.details.map(d => <li key={d}>{d}</li>)}</ul><h4>TECHNOLOGY</h4><div className="project-stack">{activeProject.stack.map(s => <span key={s}>{s}</span>)}</div>
-            <p className="modal-note">Add your implementation screenshots, repository link, and verified results here when available.</p>
+            <p className="modal-note">Case study outline. {activeProject.title === "PeoplePilot" ? <a href="https://github.com/Hariharan-Palanivel/PeoplePilot" target="_blank" rel="noopener noreferrer">View GitHub repository</a> : activeProject.title === "Cartwise Commerce" ? <a href="https://github.com/Hariharan-Palanivel/CartwiseCommerce" target="_blank" rel="noopener noreferrer">View GitHub repository</a> : "Source and results are not yet verified."}</p>
           </motion.div>
         </motion.div>}
       </AnimatePresence>
